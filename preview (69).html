@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Be Safe Cyber Packet Tracer — Guided Lab</title>
+<style>
+:root{
+--bg:#070b12;--p:#0f1724;--p2:#131d2e;--p3:#1a2940;--b:#263852;
+--t:#e9f4ff;--m:#8aa6c5;--d:#57708f;--c:#00d4ff;--g:#38f8a1;--y:#ffd166;--r:#ff5d73;
+--purple:#a78bfa;--shadow:0 18px 60px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;background:radial-gradient(circle at 20% 0%,#102747 0,#070b12 38%,#05070c 100%);color:var(--t);font-family:Inter,Segoe UI,Arial,sans-serif;overflow:hidden}
+button,input,select,textarea{font-family:inherit}
+.app{display:grid;grid-template-columns:310px 1fr 360px;grid-template-rows:56px 1fr 30px;height:100vh}
+.top{grid-column:1/4;background:rgba(10,16,26,.95);border-bottom:1px solid var(--b);display:flex;align-items:center;gap:10px;padding:0 14px}
+.logo{font-weight:900;color:var(--c);letter-spacing:-.5px;white-space:nowrap}
+.logo span{color:var(--m);font-weight:500}
+.topbtn{border:1px solid var(--b);background:var(--p2);color:var(--t);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700}
+.topbtn:hover{border-color:var(--c);color:var(--c)}
+.mode{margin-left:auto;color:var(--g);font-family:monospace;font-size:12px}
+.left,.right{background:rgba(12,18,30,.95);border-color:var(--b);overflow:auto}
+.left{border-right:1px solid var(--b)}
+.right{border-left:1px solid var(--b)}
+.section{border-bottom:1px solid var(--b)}
+.title{padding:10px 13px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--d);font-weight:900;background:rgba(0,0,0,.18)}
+.pad{padding:12px}
+.step-card{background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--b);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.step-k{font-size:11px;color:var(--c);font-weight:900;text-transform:uppercase}
+.step-name{font-size:18px;font-weight:900;margin:4px 0}
+.step-desc{font-size:13px;color:var(--m);line-height:1.45}
+.checklist{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--m);line-height:1.35}
+.chk.ok{color:var(--g)}
+.chk:before{content:"○";color:var(--d);font-weight:900}
+.chk.ok:before{content:"✓";color:var(--g)}
+.lab-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.primary{background:linear-gradient(135deg,#00a6ff,#00e0a4);border:0;color:#001018;border-radius:12px;padding:10px;font-weight:900;cursor:pointer}
+.secondary{background:var(--p2);border:1px solid var(--b);color:var(--t);border-radius:12px;padding:10px;font-weight:800;cursor:pointer}
+.primary:disabled,.secondary:disabled{opacity:.35;cursor:not-allowed}
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tech{position:relative;border:1px solid var(--b);background:var(--p2);border-radius:14px;padding:10px;cursor:grab;min-height:84px;transition:.15s}
+.tech:hover{transform:translateY(-2px);border-color:var(--c)}
+.tech .ico{font-size:22px}
+.tech .name{font-weight:900;font-size:13px;margin-top:4px}
+.tech .cat{font-size:10px;color:var(--d);text-transform:uppercase;letter-spacing:.8px}
+.tech.locked{opacity:.35;filter:grayscale(1);cursor:not-allowed}
+.canvas-wrap{position:relative;overflow:auto;background-image:radial-gradient(circle,#1e344f 1px,transparent 1px);background-size:28px 28px}
+.canvas{position:relative;width:1400px;height:900px;min-width:1400px;min-height:900px}
+.zone{position:absolute;border:1px dashed rgba(255,255,255,.20);border-radius:24px;background:rgba(20,35,60,.20);padding:12px;color:var(--d);font-size:11px;text-transform:uppercase;font-weight:900;letter-spacing:1px;pointer-events:none}
+.zone:after{content:attr(data-hint);display:block;margin-top:8px;font-size:10px;letter-spacing:0;text-transform:none;color:#6f8aac;font-weight:700;line-height:1.35}
+.z-internet{left:40px;top:40px;width:220px;height:150px}
+.z-edge{left:330px;top:40px;width:260px;height:240px}
+.z-dmz{left:680px;top:40px;width:300px;height:240px}
+.z-core{left:330px;top:390px;width:330px;height:270px}
+.z-users{left:40px;top:390px;width:230px;height:270px}
+.z-soc{left:760px;top:390px;width:360px;height:270px}
+.canvas-help{position:absolute;left:40px;top:720px;width:1080px;border:1px solid var(--b);border-radius:18px;background:rgba(7,11,18,.72);padding:14px;color:var(--m);font-size:13px;line-height:1.45}
+.port{position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid #0b1220;background:var(--c);box-shadow:0 0 0 2px rgba(0,212,255,.25);cursor:crosshair;z-index:5}
+.port:hover{transform:scale(1.22);background:var(--g)}
+.port-left{left:-8px;top:42px}.port-right{right:-8px;top:42px}.port-top{top:-8px;left:66px}.port-bottom{bottom:-8px;left:66px}
+.node.connecting{outline:2px solid var(--y);box-shadow:0 0 0 4px rgba(255,209,102,.18),var(--shadow)}
+.cable-hint{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#090d16;border:1px solid var(--y);color:var(--y);border-radius:999px;padding:9px 14px;z-index:1000;font-size:12px;font-weight:900;box-shadow:var(--shadow);display:none}
+.cable-hint.show{display:block}
+.node{position:absolute;width:150px;min-height:96px;border:1px solid var(--b);background:linear-gradient(180deg,#17243a,#0d1422);border-radius:18px;padding:10px;box-shadow:var(--shadow);cursor:move;user-select:none}
+.node.selected{outline:2px solid var(--c)}
+.node .del{position:absolute;right:-8px;top:-8px;background:var(--r);color:#fff;border:0;border-radius:50%;width:22px;height:22px;font-size:13px;font-weight:900;cursor:pointer}
+.node .node-ico{font-size:24px}
+.node .node-name{font-weight:900;font-size:13px;margin-top:4px}
+.node .vendor{font-size:11px;color:var(--c);font-family:monospace}
+.node .zone-tag{display:inline-block;margin-top:5px;font-size:10px;color:var(--g);border:1px solid rgba(56,248,161,.3);border-radius:999px;padding:2px 6px}
+.node.bad{border-color:rgba(255,93,115,.55)}
+.node.warn{border-color:rgba(255,209,102,.55)}
+.link{position:absolute;height:2px;background:linear-gradient(90deg,var(--c),var(--g));transform-origin:0 0;pointer-events:none;opacity:.75}
+.props .field{margin-bottom:10px}
+.props label{display:block;font-size:10px;color:var(--d);font-weight:900;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+.props input,.props select,.props textarea{width:100%;background:#070b12;border:1px solid var(--b);color:var(--t);border-radius:10px;padding:8px;font-size:12px}
+.props textarea{min-height:80px;resize:vertical}
+.tabs{display:flex;gap:6px;padding:8px;position:sticky;top:0;background:rgba(12,18,30,.98);z-index:3;border-bottom:1px solid var(--b)}
+.tab{flex:1;border:1px solid var(--b);background:var(--p);color:var(--m);padding:8px;border-radius:10px;cursor:pointer;font-size:11px;font-weight:900}
+.tab.active{color:var(--c);border-color:var(--c)}
+.term{height:300px;background:#05070c;border:1px solid var(--b);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.termout{flex:1;overflow:auto;padding:10px;font-family:Consolas,monospace;font-size:12px;color:var(--g);line-height:1.45;white-space:pre-wrap}
+.termin{display:flex;border-top:1px solid var(--b)}
+.prompt{padding:8px;color:var(--y);font-family:Consolas,monospace;font-size:12px}
+.cmd{flex:1;background:transparent!important;border:0!important;color:var(--t)!important;outline:0!important;font-family:Consolas,monospace!important}
+.glossary{max-height:calc(100vh - 160px);overflow:auto}
+.gsearch{margin-bottom:8px}
+.gitem{border:1px solid var(--b);background:var(--p);border-radius:12px;padding:9px;margin-bottom:8px}
+.gitem b{color:var(--c)}
+.gitem code{display:block;color:var(--g);font-family:Consolas,monospace;font-size:12px;margin:5px 0;white-space:pre-wrap}
+.gitem small{color:var(--m);line-height:1.35;display:block}
+.status{grid-column:1/4;background:#05070c;border-top:1px solid var(--b);display:flex;align-items:center;gap:18px;padding:0 12px;color:var(--d);font-size:11px;font-family:monospace}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:999;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.box{width:min(760px,96vw);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#121d2e,#090d16);border:1px solid var(--b);border-radius:22px;box-shadow:var(--shadow)}
+.box h2{margin:0;padding:16px;border-bottom:1px solid var(--b);color:var(--c)}
+.box .body{padding:16px;color:var(--m);line-height:1.55}
+.close{float:right;background:transparent;border:0;color:var(--r);font-size:22px;cursor:pointer}
+.score-grid{display:grid;grid-template-columns:1fr 80px;gap:8px;align-items:center}
+.bar{height:8px;background:#101927;border-radius:999px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--r),var(--y),var(--g));width:0}
+.advice{border-left:3px solid var(--y);padding:8px 10px;margin:8px 0;background:rgba(255,209,102,.08);border-radius:8px;color:var(--t)}
+@media(max-width:1100px){.app{grid-template-columns:1fr;grid-template-rows:56px 280px 520px 420px 30px}.top,.status{grid-column:1}.left,.right{border:0;border-top:1px solid var(--b)}.canvas-wrap{min-height:520px}.right{max-height:420px}.tech-grid{grid-template-columns:repeat(4,1fr)}} 
+@media(max-width:700px){.tech-grid{grid-template-columns:1fr 1fr}.top{overflow:auto}.node{width:135px}.app{grid-template-rows:56px 330px 1fr 460px 30px}}
+
+.namegate{position:fixed;inset:0;background:radial-gradient(circle at 30% 0%,#17365c,#05070c 55%);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px}
+.namebox{width:min(560px,96vw);background:linear-gradient(180deg,#121d2e,#090d16);border:1px solid var(--b);border-radius:24px;box-shadow:var(--shadow);padding:22px}
+.namebox h1{margin:0 0 8px;color:var(--c);font-size:28px}
+.namebox p{color:var(--m);line-height:1.5}
+.namebox input{width:100%;background:#05070c;border:1px solid var(--b);color:var(--t);border-radius:14px;padding:13px;font-size:16px;margin:10px 0}
+.student-pill{border:1px solid var(--b);background:var(--p2);border-radius:999px;padding:7px 10px;color:var(--m);font-size:12px;font-weight:800;white-space:nowrap}
+.undo-pop{position:fixed;right:20px;bottom:44px;background:#090d16;border:1px solid var(--y);color:var(--t);border-radius:16px;padding:12px;z-index:1200;box-shadow:var(--shadow);display:none;gap:10px;align-items:center}
+.undo-pop.show{display:flex}
+.undo-pop button{background:var(--y);color:#171000;border:0;border-radius:10px;padding:8px 10px;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo">🛡️ Be Safe <span>Cyber Packet Tracer</span></div>
+    <button class="topbtn" onclick="openIntro()">Como funciona</button>
+    <button class="topbtn" onclick="resetLab()">Tela limpa</button>
+    <button class="topbtn" id="cableBtn" onclick="toggleCableMode()">Modo Cabo</button>
+    <button class="topbtn" onclick="connectSelected()">Conectar selecionados</button>
+    <button class="topbtn" onclick="validateArchitecture(false)">Validar etapa</button>
+    <button class="topbtn" onclick="openGlossary()">Glossário</button>
+    <button class="topbtn" onclick="undoLast()">Desfazer</button>
+    <div class="student-pill" id="studentPill">Aluno: não identificado</div>
+    <div class="mode" id="modeText">LAB GUIADO · PASSO 1</div>
+  </div>
+
+  <aside class="left">
+    <div class="section">
+      <div class="title">Laboratório guiado</div>
+      <div class="pad">
+        <div class="step-card">
+          <div class="step-k" id="stepK">Passo 1 de 8</div>
+          <div class="step-name" id="stepName">Comece pela rede de usuários</div>
+          <div class="step-desc" id="stepDesc">Arraste um endpoint e um switch para a área USERS. Depois conecte os dois.</div>
+          <div class="checklist" id="checklist"></div>
+          <div class="lab-actions">
+            <button class="secondary" onclick="prevStep()">Voltar</button>
+            <button class="primary" onclick="nextStep()">Próximo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="title">Tecnologias liberadas no passo atual</div>
+      <div class="pad"><div class="tech-grid" id="palette"></div></div>
+    </div>
+  </aside>
+
+  <main class="canvas-wrap" id="canvasWrap">
+    <div class="canvas" id="canvas">
+      <div class="zone z-internet" data-hint="Cloud, internet e serviços externos.">Internet</div>
+      <div class="zone z-edge" data-hint="Router, NGFW, VPN e controle north-south.">Edge / Perímetro</div>
+      <div class="zone z-dmz" data-hint="Servidores expostos, WAF e aplicações.">DMZ</div>
+      <div class="zone z-core" data-hint="Identidade, NAC, EDR e serviços internos.">Core / Datacenter</div>
+      <div class="zone z-users" data-hint="Endpoints, switch de acesso e rede de usuários.">Users</div>
+      <div class="zone z-soc" data-hint="SIEM, NDR, SOAR, logs e correlação.">SOC / Observabilidade</div>
+      <div class="canvas-help"><b>Como conectar:</b> clique no botão <b>Modo Cabo</b>, depois clique em uma bolinha/porta do equipamento de origem e em uma bolinha/porta do destino. Também dá para clicar em <b>Conectar selecionados</b> depois de selecionar dois cards. O duplo clique ocultista foi aposentado por justa causa.</div>
+    </div>
+    <div class="cable-hint" id="cableHint">Modo cabo ativo: clique em uma porta de origem.</div>
+  </main>
+
+  <aside class="right">
+    <div class="tabs">
+      <button class="tab active" onclick="setRightTab('config')">Config</button>
+      <button class="tab" onclick="setRightTab('cli')">CLI</button>
+      <button class="tab" onclick="setRightTab('logs')">Logs</button>
+      <button class="tab" onclick="setRightTab('gloss')">Glossário</button>
+    </div>
+    <div class="pad" id="rightContent"></div>
+  </aside>
+
+  <div class="status">
+    <span id="stNodes">devices: 0</span>
+    <span id="stLinks">links: 0</span>
+    <span id="stStep">passo: 1</span>
+    <span id="stMsg">comece com a tela limpa</span>
+  </div>
+</div>
+
+<div class="namegate" id="nameGate">
+  <div class="namebox">
+    <h1>Cyber Packet Tracer</h1>
+    <p>Antes de começar, informe o nome da pessoa que está fazendo o laboratório. Isso será usado no progresso e no relatório/certificado depois.</p>
+    <input id="studentNameInput" placeholder="Nome da pessoa participante..." onkeydown="if(event.key==='Enter')startStudent()">
+    <button class="primary" style="width:100%" onclick="startStudent()">Entrar no laboratório</button>
+    <p class="step-desc">Sem nome, sem laboratório. Segurança começa por identidade... olha que conceito revolucionário.</p>
+  </div>
+</div>
+
+<div class="undo-pop" id="undoPop"><span id="undoMsg">Ação realizada.</span><button onclick="undoLast()">Desfazer</button></div>
+
+<div class="modal" id="modal"><div class="box"><h2><button class="close" onclick="closeModal()">×</button><span id="modalTitle"></span></h2><div class="body" id="modalBody"></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const canvas=$("#canvas"), wrap=$("#canvasWrap");
+let nodes={}, links=[], selected=null, secondSelected=null, drag=null, offset={x:0,y:0}, linkFrom=null, cableMode=false, currentStep=0, rightTab='config', idc=0, studentName='', undoStack=[];
+
+const zoneRects={
+ internet:{x:40,y:40,w:220,h:150}, edge:{x:330,y:40,w:260,h:240}, dmz:{x:680,y:40,w:300,h:240},
+ core:{x:330,y:390,w:330,h:270}, users:{x:40,y:390,w:230,h:270}, soc:{x:760,y:390,w:360,h:270}
+};
+
+const techs=[
+ {type:'endpoint',cat:'Endpoint',name:'Endpoint',ico:'💻',vendors:['Windows','Ubuntu','macOS'],zone:'users'},
+ {type:'switch',cat:'Network',name:'Switch L2/L3',ico:'🔀',vendors:['Cisco','Aruba','Juniper'],zone:'users'},
+ {type:'router',cat:'Network',name:'Router',ico:'📡',vendors:['Cisco IOS-XE','Juniper JunOS','MikroTik RouterOS'],zone:'edge'},
+ {type:'firewall',cat:'Cyber',name:'NGFW',ico:'🔥',vendors:['Cisco ASA/FTD','Fortinet FortiGate','Sophos Firewall','Palo Alto PAN-OS'],zone:'edge'},
+ {type:'waf',cat:'Cyber',name:'WAF',ico:'🧱',vendors:['F5','Imperva','Akamai','Cloudflare'],zone:'dmz'},
+ {type:'server',cat:'Server',name:'Servidor/App',ico:'🗄️',vendors:['Linux','Windows Server','Container'],zone:'dmz'},
+ {type:'nac',cat:'Cyber',name:'NAC',ico:'🚪',vendors:['Cisco ISE','Aruba ClearPass','Forescout'],zone:'core'},
+ {type:'iam',cat:'Identity',name:'IAM/MFA',ico:'🪪',vendors:['Entra ID','Okta','Keycloak'],zone:'core'},
+ {type:'edr',cat:'Cyber',name:'EDR/XDR',ico:'🛡️',vendors:['CrowdStrike','SentinelOne','Sophos','Defender XDR'],zone:'core'},
+ {type:'siem',cat:'SOC',name:'SIEM',ico:'📊',vendors:['Splunk','QRadar','Wazuh','Microsoft Sentinel'],zone:'soc'},
+ {type:'soar',cat:'SOC',name:'SOAR',ico:'🤖',vendors:['Cortex XSOAR','Splunk SOAR','Sentinel Playbooks'],zone:'soc'},
+ {type:'ndr',cat:'SOC',name:'NDR',ico:'👁️',vendors:['Darktrace','ExtraHop','Vectra'],zone:'soc'},
+ {type:'cloud',cat:'Cloud',name:'Cloud/Internet',ico:'☁️',vendors:['AWS','Azure','GCP'],zone:'internet'}
+];
+
+const steps=[
+ {name:'Comece pela rede de usuários',desc:'Arraste um Endpoint e um Switch para USERS. Conecte endpoint → switch. Sem isso não existe “ambiente”. Existe só PowerPoint com autoestima.',allow:['endpoint','switch'],checks:[
+  ['endpoint-users','Endpoint posicionado na zona USERS'],['switch-users','Switch posicionado na zona USERS'],['endpoint-switch','Endpoint conectado ao Switch']
+ ]},
+ {name:'Crie o perímetro',desc:'Adicione Router e NGFW na borda. Conecte switch → firewall → router → cloud. Aqui nasce o controle north-south.',allow:['router','firewall','cloud'],checks:[
+  ['firewall-edge','NGFW posicionado no EDGE'],['router-edge','Router posicionado no EDGE'],['cloud-internet','Cloud/Internet na zona INTERNET'],['path-users-internet-fw','Caminho USERS → INTERNET passa pelo firewall']
+ ]},
+ {name:'Separe a DMZ',desc:'Adicione servidor e WAF na DMZ. O app não deve ficar abraçado com usuário interno como se fosse grupo de família.',allow:['server','waf'],checks:[
+  ['server-dmz','Servidor/App na DMZ'],['waf-dmz','WAF na DMZ'],['waf-server','WAF conectado ao servidor'],['dmz-through-fw','DMZ conectada através do firewall']
+ ]},
+ {name:'Implemente identidade',desc:'Adicione IAM/MFA no core. Configure MFA obrigatório e integração LDAP/SAML/OIDC.',allow:['iam'],checks:[
+  ['iam-core','IAM/MFA no CORE'],['iam-mfa','MFA habilitado'],['iam-protocol','Protocolo de federação configurado']
+ ]},
+ {name:'Controle acesso à rede',desc:'Adicione NAC. Configure 802.1X e VLAN dinâmica. Sem NAC, qualquer notebook misterioso vira “visitante VIP”.',allow:['nac'],checks:[
+  ['nac-core','NAC no CORE'],['nac-8021x','802.1X habilitado'],['nac-dyn-vlan','VLAN dinâmica habilitada']
+ ]},
+ {name:'Proteja endpoint',desc:'Adicione EDR/XDR. Configure isolamento e coleta de telemetria.',allow:['edr'],checks:[
+  ['edr-core','EDR/XDR no CORE'],['edr-isolation','Isolamento habilitado'],['edr-telemetry','Telemetria habilitada']
+ ]},
+ {name:'Dê olhos ao SOC',desc:'Adicione SIEM, NDR e SOAR no SOC. Conecte firewall, WAF, EDR e IAM ao SIEM por logs.',allow:['siem','ndr','soar'],checks:[
+  ['siem-soc','SIEM na zona SOC'],['ndr-soc','NDR na zona SOC'],['soar-soc','SOAR na zona SOC'],['logs-to-siem','Fontes críticas enviando logs ao SIEM']
+ ]},
+ {name:'Valide a arquitetura',desc:'Agora a validação deixa de ser “tem caixinha?” e vira “a arquitetura faz sentido?”. O score só aparece por domínio, com lacunas explicadas.',allow:techs.map(t=>t.type),checks:[
+  ['segmentation','Há separação USERS/EDGE/DMZ/CORE/SOC'],['enforcement','Há ponto de enforcement entre usuários e internet'],['observability','Há observabilidade com SIEM recebendo fontes'],['response','Há capacidade de resposta com EDR/SOAR']
+ ]}
+];
+
+const defaultConfig={
+ endpoint:{ip:'192.168.10.10',mask:'255.255.255.0',gateway:'192.168.10.1',edrAgent:false},
+ switch:{vlans:'10-USERS,20-MGMT',trunk:false,stp:true,portSecurity:false},
+ router:{routing:'static',nat:true,bgp:false,ospf:false},
+ firewall:{zones:'LAN,WAN,DMZ',policy:false,nat:false,ips:false,tls:false,vpn:false},
+ waf:{mode:'detect',owasp:true,virtualPatch:false,bot:false},
+ server:{service:'HTTPS',hardening:false,logs:false},
+ nac:{dot1x:false,dynamicVlan:false,posture:false},
+ iam:{mfa:false,protocol:'SAML',ldap:false,conditional:false},
+ edr:{isolation:false,telemetry:false,ioc:false,yara:false},
+ siem:{ingestFirewall:false,ingestWaf:false,ingestEdr:false,ingestIam:false,correlation:false,mitre:false},
+ soar:{playbook:false,caseMgmt:false},
+ ndr:{sensor:false,eastWest:false},
+ cloud:{internet:true,ddos:false}
+};
+
+const commands={
+ 'Fortinet FortiGate':[
+  ['get system status','Mostra versão, serial, uptime e modo operacional.'],
+  ['show system interface','Exibe interfaces configuradas.'],
+  ['config firewall policy\\nedit 1\\nset srcintf port2\\nset dstintf port1\\nset action accept\\nnext\\nend','Cria política de firewall.'],
+  ['diagnose sniffer packet any "host 8.8.8.8" 4','Captura pacotes.']
+ ],
+ 'Sophos Firewall':[
+  ['system diagnostics show version-info','Mostra versão e informações do appliance.'],
+  ['show advanced-firewall','Exibe parâmetros avançados de firewall.'],
+  ['tcpdump -ni Port1 host 8.8.8.8','Captura pacotes em interface.'],
+  ['drop-packet-capture "host 8.8.8.8"','Analisa pacotes descartados.']
+ ],
+ 'Cisco ASA/FTD':[
+  ['show running-config','Exibe configuração ativa.'],
+  ['show access-list','Mostra ACLs e hits.'],
+  ['packet-tracer input inside tcp 192.168.10.10 12345 8.8.8.8 443','Simula fluxo no firewall.'],
+  ['show conn','Mostra conexões ativas.']
+ ],
+ 'Cisco':[
+  ['show ip interface brief','Resumo de interfaces e IPs.'],
+  ['show vlan brief','Exibe VLANs.'],
+  ['show spanning-tree','Exibe STP.'],
+  ['show port-security interface gi1/0/1','Verifica port-security.']
+ ],
+ 'Aruba':[
+  ['show vlan','Lista VLANs.'],
+  ['show interfaces brief','Status de interfaces.'],
+  ['show port-access clients','Clientes autenticados 802.1X.']
+ ],
+ 'Splunk':[
+  ['index=firewall action=blocked | stats count by src_ip,dest_ip','Busca eventos bloqueados.'],
+  ['index=edr severity=high | table _time host process user','Busca alertas EDR.']
+ ],
+ 'Wazuh':[
+  ['agent_control -l','Lista agentes.'],
+  ['grep rule.id /var/ossec/logs/alerts/alerts.json','Consulta alertas.']
+ ],
+ 'Microsoft Sentinel':[
+  ['SecurityEvent | summarize count() by Computer','KQL para eventos por host.'],
+  ['CommonSecurityLog | where DeviceAction == "blocked"','KQL para logs de firewall.']
+ ],
+ 'default':[
+  ['help','Mostra comandos suportados no simulador.'],
+  ['show config','Mostra configuração lógica do equipamento.'],
+  ['show logs','Mostra logs locais.'],
+  ['ping <ip>','Teste básico de conectividade.']
+ ]
+};
+
+function init(){
+ const savedName=localStorage.getItem('besafe_student_name')||'';
+ if(savedName){
+   studentName=savedName;
+   document.getElementById('nameGate').style.display='none';
+   document.getElementById('studentPill').textContent='Aluno: '+studentName;
+   openIntro();
+ }
+ renderPalette();
+ renderStep();
+ renderRight();
+ update();
+}
+function startStudent(){
+ const v=document.getElementById('studentNameInput').value.trim();
+ if(!v){
+   showModal('Nome obrigatório', '<p>Digite o nome da pessoa participante. Sem isso o progresso fica anônimo e o certificado vira lenda urbana.</p>');
+   return;
+ }
+ studentName=v;
+ localStorage.setItem('besafe_student_name',v);
+ document.getElementById('studentPill').textContent='Aluno: '+v;
+ document.getElementById('nameGate').style.display='none';
+ openIntro();
+}
+function snapshot(action){
+ undoStack.push(JSON.stringify({nodes,links,selected,secondSelected,currentStep,idc,action}));
+ if(undoStack.length>30) undoStack.shift();
+}
+function showUndo(msg){
+ const p=document.getElementById('undoPop');
+ document.getElementById('undoMsg').textContent=msg;
+ p.classList.add('show');
+ clearTimeout(window.__undoTimer);
+ window.__undoTimer=setTimeout(()=>p.classList.remove('show'),5000);
+}
+function undoLast(){
+ const raw=undoStack.pop();
+ if(!raw){msg('Nada para desfazer ainda. Nenhum crime técnico foi cometido nos últimos segundos.');return}
+ const s=JSON.parse(raw);
+ nodes=s.nodes; links=s.links; selected=s.selected; secondSelected=s.secondSelected; currentStep=s.currentStep; idc=s.idc;
+ document.getElementById('undoPop').classList.remove('show');
+ draw(); renderStep(); renderRight(); update();
+ msg('Desfeito: '+(s.action||'última ação'));
+}
+function allowedTypes(){return new Set(steps[currentStep].allow.concat(steps.slice(0,currentStep).flatMap(s=>s.allow)))}
+function renderPalette(){
+ const allow=allowedTypes();
+ $('#palette').innerHTML=techs.map(t=>`<div class="tech ${allow.has(t.type)?'':'locked'}" draggable="${allow.has(t.type)}" ondragstart="dragTech(event,'${t.type}')" onclick="${allow.has(t.type)?`quickAdd('${t.type}')`:''}">
+  <div class="ico">${t.ico}</div><div class="name">${t.name}</div><div class="cat">${t.cat}</div>
+ </div>`).join('');
+}
+function renderStep(){
+ const s=steps[currentStep];
+ $('#stepK').textContent=`Passo ${currentStep+1} de ${steps.length}`;
+ $('#stepName').textContent=s.name;
+ $('#stepDesc').textContent=s.desc;
+ $('#modeText').textContent=`LAB GUIADO · PASSO ${currentStep+1}`;
+ $('#stStep').textContent=`passo: ${currentStep+1}/${steps.length}`;
+ renderChecklist();
+ renderPalette();
+}
+function renderChecklist(){
+ const s=steps[currentStep];
+ $('#checklist').innerHTML=s.checks.map(([id,txt])=>`<div class="chk ${check(id)?'ok':''}">${txt}</div>`).join('');
+}
+function dragTech(ev,type){ev.dataTransfer.setData('type',type)}
+wrap.addEventListener('dragover',e=>e.preventDefault());
+wrap.addEventListener('drop',e=>{
+ e.preventDefault();
+ const type=e.dataTransfer.getData('type');
+ if(!allowedTypes().has(type)) return msg('Tecnologia ainda bloqueada. Siga o passo a passo, sem atalhar igual auditor com planilha velha.');
+ const r=canvas.getBoundingClientRect();
+ createNode(type,e.clientX-r.left-75,e.clientY-r.top-45);
+});
+function quickAdd(type){
+ const zr=zoneRects[techs.find(t=>t.type===type).zone]||{x:260,y:200,w:260,h:200};
+ createNode(type,zr.x+30+Math.random()*60,zr.y+40+Math.random()*70);
+}
+function createNode(type,x,y){
+ snapshot('criação de equipamento');
+ const t=techs.find(x=>x.type===type), id='n'+(++idc);
+ const vendor=t.vendors[0];
+ nodes[id]={id,type,name:t.name+' '+idc,vendor,zone:t.zone,x,y,config:structuredClone(defaultConfig[type]||{}),logs:[]};
+ nodes[id].logs.push(`[INFO] ${nodes[id].name} criado com vendor ${vendor}`);
+ draw();
+ selectNode(id);
+ showUndo('Equipamento adicionado.');
+ return nodes[id];
+}
+function draw(){
+ canvas.querySelectorAll('.node,.link').forEach(e=>e.remove());
+ links.forEach(l=>{
+  const a=nodes[l.a],b=nodes[l.b]; if(!a||!b)return;
+  const x1=a.x+75,y1=a.y+48,x2=b.x+75,y2=b.y+48;
+  const len=Math.hypot(x2-x1,y2-y1),ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+  const el=document.createElement('div');el.className='link';el.style.left=x1+'px';el.style.top=y1+'px';el.style.width=len+'px';el.style.transform=`rotate(${ang}deg)`;canvas.appendChild(el);
+ });
+ Object.values(nodes).forEach(n=>{
+  const t=techs.find(x=>x.type===n.type), quality=nodeQuality(n);
+  const el=document.createElement('div');
+  el.className='node '+(selected===n.id?'selected ':'')+(quality==='bad'?'bad':quality==='warn'?'warn':'');
+  el.id=n.id; el.style.left=n.x+'px'; el.style.top=n.y+'px';
+  el.innerHTML=`<button class="del" onclick="deleteNode('${n.id}',event)">×</button>
+    <span class="port port-left" title="porta esquerda" onclick="portClick('${n.id}',event)"></span>
+    <span class="port port-right" title="porta direita" onclick="portClick('${n.id}',event)"></span>
+    <span class="port port-top" title="porta superior" onclick="portClick('${n.id}',event)"></span>
+    <span class="port port-bottom" title="porta inferior" onclick="portClick('${n.id}',event)"></span>
+    <div class="node-ico">${t.ico}</div><div class="node-name">${n.name}</div><div class="vendor">${n.vendor}</div><span class="zone-tag">${zoneOf(n)}</span>`;
+  if(linkFrom===n.id) el.classList.add('connecting');
+  el.onmousedown=e=>startDrag(e,n.id);
+  el.onclick=e=>{e.stopPropagation();selectNode(n.id)};
+  canvas.appendChild(el);
+ });
+ update();
+ renderChecklist();
+ if(rightTab==='config'||rightTab==='cli'||rightTab==='logs') renderRight();
+}
+function startDrag(e,id){
+ if(e.target.className==='del')return;
+ drag=id; selected=id;
+ const n=nodes[id]; offset={x:e.offsetX,y:e.offsetY};
+ document.onmousemove=ev=>{
+  if(!drag)return;
+  const r=canvas.getBoundingClientRect();
+  n.x=Math.max(0,Math.min(canvas.offsetWidth-155,ev.clientX-r.left-offset.x));
+  n.y=Math.max(0,Math.min(canvas.offsetHeight-100,ev.clientY-r.top-offset.y));
+  const el=document.getElementById(id); if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}
+  drawLinksOnly();
+ };
+ document.onmouseup=()=>{drag=null;document.onmousemove=null;document.onmouseup=null;draw()};
+}
+function drawLinksOnly(){draw()}
+function selectNode(id){
+ if(selected && selected!==id) secondSelected=selected;
+ selected=id;
+ draw();
+ renderRight();
+}
+function deleteNode(id,e){
+ if(e)e.stopPropagation();
+ if(!nodes[id])return;
+ snapshot('exclusão de equipamento');
+ delete nodes[id];
+ links=links.filter(l=>l.a!==id&&l.b!==id);
+ if(selected===id)selected=null;
+ draw();
+ showUndo('Card removido.');
+ msg('Card removido da tela. Se foi sem querer, use Desfazer.');
+}
+function toggleCableMode(){
+ cableMode=!cableMode;
+ linkFrom=null;
+ const btn=document.getElementById('cableBtn');
+ const hint=document.getElementById('cableHint');
+ btn.style.borderColor=cableMode?'var(--y)':'var(--b)';
+ btn.style.color=cableMode?'var(--y)':'var(--t)';
+ hint.classList.toggle('show',cableMode);
+ hint.textContent=cableMode?'Modo cabo ativo: clique em uma porta de origem.':'';
+ msg(cableMode?'Modo cabo ativo. Clique em uma bolinha/porta de origem.':'Modo cabo desligado.');
+ draw();
+}
+function portClick(id,e){
+ e.stopPropagation();
+ if(!cableMode) toggleCableMode();
+ if(!linkFrom){
+   linkFrom=id;
+   document.getElementById('cableHint').textContent='Origem selecionada: '+nodes[id].name+'. Agora clique em uma porta do destino.';
+   msg('Origem selecionada. Clique na porta do destino.');
+   draw();
+   return;
+ }
+ if(linkFrom===id){msg('Origem e destino iguais não rola, né bebê. Escolha outro equipamento.');return}
+ createLink(linkFrom,id);
+ linkFrom=null;
+ document.getElementById('cableHint').textContent='Cabo criado. Clique em outra porta de origem ou desligue o modo cabo.';
+ draw();
+}
+function createLink(a,b){
+ if(!nodes[a]||!nodes[b])return;
+ if(links.some(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a))){msg('Esse enlace já existe. Duplicar cabo é gambiarra visual.');return}
+ snapshot('criação de enlace');
+ links.push({a,b,type:'ethernet',logs:true});
+ nodes[a].logs.push('[LINK] conectado a '+nodes[b].name);
+ nodes[b].logs.push('[LINK] conectado a '+nodes[a].name);
+ msg('Enlace criado: '+nodes[a].name+' ↔ '+nodes[b].name);
+ showUndo('Enlace criado.');
+}
+function connectSelected(){
+ if(!selected||!secondSelected||selected===secondSelected){
+  msg('Selecione dois cards primeiro: clique no primeiro, depois no segundo, e use Conectar selecionados.');
+  return;
+ }
+ createLink(secondSelected,selected);
+ draw();
+}
+function zoneOf(n){
+ const cx=n.x+75,cy=n.y+48;
+ for(const [z,r] of Object.entries(zoneRects)){ if(cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h) return z; }
+ return 'fora-da-zona';
+}
+function nodeQuality(n){
+ if(n.type==='firewall'&&(!n.config.policy||!n.config.ips))return 'warn';
+ if(n.type==='siem'&&!(n.config.ingestFirewall||n.config.ingestWaf||n.config.ingestEdr))return 'bad';
+ if(n.type==='iam'&&!n.config.mfa)return 'warn';
+ if(n.type==='nac'&&!n.config.dot1x)return 'warn';
+ return 'ok';
+}
+function connected(a,b){return links.some(l=>(nodes[l.a]?.type===a&&nodes[l.b]?.type===b)||(nodes[l.a]?.type===b&&nodes[l.b]?.type===a))}
+function has(type,zone=null){return Object.values(nodes).some(n=>n.type===type&&(!zone||zoneOf(n)===zone))}
+function pathThroughFirewall(){
+ return has('endpoint','users')&&has('switch','users')&&has('firewall','edge')&&has('router','edge')&&has('cloud','internet')&&connected('endpoint','switch')&&connected('switch','firewall')&&connected('firewall','router')&&connected('router','cloud');
+}
+function check(id){
+ const siem=Object.values(nodes).find(n=>n.type==='siem');
+ switch(id){
+  case 'endpoint-users':return has('endpoint','users');
+  case 'switch-users':return has('switch','users');
+  case 'endpoint-switch':return connected('endpoint','switch');
+  case 'firewall-edge':return has('firewall','edge');
+  case 'router-edge':return has('router','edge');
+  case 'cloud-internet':return has('cloud','internet');
+  case 'path-users-internet-fw':return pathThroughFirewall();
+  case 'server-dmz':return has('server','dmz');
+  case 'waf-dmz':return has('waf','dmz');
+  case 'waf-server':return connected('waf','server');
+  case 'dmz-through-fw':return has('server','dmz')&&has('firewall','edge')&&(connected('firewall','waf')||connected('firewall','server'));
+  case 'iam-core':return has('iam','core');
+  case 'iam-mfa':return Object.values(nodes).some(n=>n.type==='iam'&&n.config.mfa);
+  case 'iam-protocol':return Object.values(nodes).some(n=>n.type==='iam'&&['SAML','OIDC','OAuth2'].includes(n.config.protocol));
+  case 'nac-core':return has('nac','core');
+  case 'nac-8021x':return Object.values(nodes).some(n=>n.type==='nac'&&n.config.dot1x);
+  case 'nac-dyn-vlan':return Object.values(nodes).some(n=>n.type==='nac'&&n.config.dynamicVlan);
+  case 'edr-core':return has('edr','core');
+  case 'edr-isolation':return Object.values(nodes).some(n=>n.type==='edr'&&n.config.isolation);
+  case 'edr-telemetry':return Object.values(nodes).some(n=>n.type==='edr'&&n.config.telemetry);
+  case 'siem-soc':return has('siem','soc');
+  case 'ndr-soc':return has('ndr','soc');
+  case 'soar-soc':return has('soar','soc');
+  case 'logs-to-siem':return siem&&(siem.config.ingestFirewall&&siem.config.ingestWaf&&siem.config.ingestEdr&&siem.config.ingestIam);
+  case 'segmentation':return ['users','edge','dmz','core','soc'].every(z=>Object.values(nodes).some(n=>zoneOf(n)===z));
+  case 'enforcement':return pathThroughFirewall()&&Object.values(nodes).some(n=>n.type==='firewall'&&n.config.policy&&n.config.ips);
+  case 'observability':return siem&&siem.config.correlation&&check('logs-to-siem');
+  case 'response':return Object.values(nodes).some(n=>n.type==='edr'&&n.config.isolation)&&Object.values(nodes).some(n=>n.type==='soar'&&n.config.playbook);
+ }
+ return false;
+}
+function stepComplete(){return steps[currentStep].checks.every(([id])=>check(id))}
+function nextStep(){
+ if(!stepComplete()){validateArchitecture(true);return}
+ if(currentStep<steps.length-1){currentStep++;renderStep();msg('Passo liberado. Agora a arquitetura começa a parecer coisa de adulto.');}
+ else validateArchitecture(false);
+}
+function prevStep(){if(currentStep>0){currentStep--;renderStep()}}
+function setRightTab(t){rightTab=t;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));event?.target?.classList.add('active');renderRight()}
+function renderRight(){
+ if(rightTab==='gloss'){renderGlossary();return}
+ if(!selected||!nodes[selected]){$('#rightContent').innerHTML='<div class="step-card"><b>Selecione um equipamento</b><p class="step-desc">Clique em um card para configurar, abrir CLI, ver logs ou consultar comandos reais.</p></div>';return}
+ const n=nodes[selected], t=techs.find(x=>x.type===n.type);
+ if(rightTab==='config')renderConfig(n,t);
+ if(rightTab==='cli')renderCli(n,t);
+ if(rightTab==='logs')renderLogs(n,t);
+}
+function renderConfig(n,t){
+ let cfg=Object.entries(n.config).map(([k,v])=>{
+  if(typeof v==='boolean')return `<div class="field"><label><input type="checkbox" ${v?'checked':''} onchange="snapshot('alteração de configuração');nodes['${n.id}'].config['${k}']=this.checked;nodes['${n.id}'].logs.push('[CONFIG] ${k} = '+this.checked);draw();showUndo('Configuração alterada.')"> ${label(k)}</label></div>`;
+  if(k==='protocol')return `<div class="field"><label>${label(k)}</label><select onchange="snapshot('alteração de configuração');nodes['${n.id}'].config['${k}']=this.value;draw();showUndo('Configuração alterada.')"><option ${v==='SAML'?'selected':''}>SAML</option><option ${v==='OIDC'?'selected':''}>OIDC</option><option ${v==='OAuth2'?'selected':''}>OAuth2</option></select></div>`;
+  return `<div class="field"><label>${label(k)}</label><input value="${v}" onchange="snapshot('alteração de configuração');nodes['${n.id}'].config['${k}']=this.value;draw();showUndo('Configuração alterada.')"></div>`;
+ }).join('');
+ $('#rightContent').innerHTML=`<div class="props"><div class="field"><label>Nome</label><input value="${n.name}" onchange="snapshot('alteração de nome');nodes['${n.id}'].name=this.value;draw();showUndo('Nome alterado.')"></div>
+ <div class="field"><label>Fabricante / plataforma</label><select onchange="snapshot('alteração de fabricante');nodes['${n.id}'].vendor=this.value;nodes['${n.id}'].logs.push('[VENDOR] '+this.value);draw();showUndo('Fabricante alterado.')">${t.vendors.map(v=>`<option ${v===n.vendor?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="field"><label>Zona correta esperada</label><input value="${t.zone}" disabled></div>${cfg}
+ <button class="primary" onclick="validateArchitecture(true)">Validar passo atual</button>
+ <button class="secondary" style="margin-top:8px;width:100%" onclick="deleteNode('${n.id}')">Excluir card da tela</button></div>`;
+}
+function renderCli(n,t){
+ const key=commands[n.vendor]?n.vendor:(commands[n.vendor.split(' ')[0]]?n.vendor.split(' ')[0]:'default');
+ const list=commands[key]||commands.default;
+ $('#rightContent').innerHTML=`<div class="term"><div class="termout" id="termout">Conectado a ${n.name} (${n.vendor})\nDigite help para ver comandos.\n\n</div><div class="termin"><span class="prompt">${promptFor(n)}</span><input class="cmd" id="cmd" onkeydown="if(event.key==='Enter')runCmd(this.value);"></div></div>
+ <div class="step-card" style="margin-top:10px"><div class="step-k">Comandos reais úteis</div>${list.map(x=>`<div class="gitem"><code>${x[0]}</code><small>${x[1]}</small></div>`).join('')}</div>`;
+}
+function promptFor(n){if(n.type==='firewall')return n.vendor.includes('Fortinet')?'FGT #':n.vendor.includes('Sophos')?'SFOS>':'FW#';if(n.type==='switch'||n.type==='router')return 'NET#';if(n.type==='siem')return 'SIEM>';return n.name+'>'}
+function runCmd(cmd){
+ const n=nodes[selected], out=$('#termout'); if(!cmd.trim())return;
+ out.textContent+=promptFor(n)+' '+cmd+'\n';
+ if(cmd==='help')out.textContent+='Comandos: show config, show logs, ping <ip>, validate, além dos comandos reais listados abaixo.\n';
+ else if(cmd==='show config')out.textContent+=JSON.stringify(n.config,null,2)+'\n';
+ else if(cmd==='show logs')out.textContent+=n.logs.join('\n')+'\n';
+ else if(cmd==='validate')out.textContent+=(stepComplete()?'Etapa atual OK.\n':'Etapa incompleta. Veja checklist.\n');
+ else if(cmd.startsWith('ping'))out.textContent+='Simulação: ICMP enviado. Caminho depende dos enlaces e do firewall.\n';
+ else out.textContent+='Comando aceito como referência de CLI. Para efeito do lab, use Config para alterar estado lógico.\n';
+ $('#cmd').value='';out.scrollTop=out.scrollHeight;
+}
+function renderLogs(n,t){$('#rightContent').innerHTML=`<div class="step-card"><div class="step-k">Logs locais</div><pre style="white-space:pre-wrap;color:var(--g);font-family:Consolas,monospace;font-size:12px">${n.logs.join('\n')||'sem logs'}</pre></div>`}
+function renderGlossary(){
+ const q=($('#gq')?.value||'').toLowerCase();
+ let items=[];
+ Object.entries(commands).forEach(([vendor,arr])=>arr.forEach(([cmd,desc])=>items.push({vendor,cmd,desc})));
+ items=items.filter(i=>(i.vendor+i.cmd+i.desc).toLowerCase().includes(q));
+ $('#rightContent').innerHTML=`<div class="glossary"><input class="gsearch" id="gq" placeholder="Pesquisar comando, vendor ou tecnologia..." oninput="renderGlossary()">${items.map(i=>`<div class="gitem"><b>${i.vendor}</b><code>${i.cmd}</code><small>${i.desc}</small></div>`).join('')}</div>`;
+}
+function openGlossary(){rightTab='gloss';document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab')[3].classList.add('active');renderGlossary()}
+function label(k){return k.replace(/([A-Z])/g,' $1').replace(/^./,m=>m.toUpperCase()).replace('Dot1x','802.1X').replace('Dyn','Dinâmica')}
+function validateArchitecture(onlyStep){
+ const missing=steps[currentStep].checks.filter(([id])=>!check(id)).map(x=>x[1]);
+ if(onlyStep&&missing.length){
+  showModal('Validação do passo atual',`<p>Este laboratório é guiado. Antes de avançar, resolva estes pontos:</p>${missing.map(m=>`<div class="advice">${m}</div>`).join('')}<p class="step-desc">Isso evita o velho crime técnico: arrastar ferramenta e chamar de arquitetura.</p>`);
+  return;
+ }
+ const domains=[
+  ['Rede base', ['endpoint-switch','path-users-internet-fw']],
+  ['Perímetro', ['firewall-edge','router-edge','enforcement']],
+  ['DMZ/AppSec', ['server-dmz','waf-dmz','waf-server','dmz-through-fw']],
+  ['Identidade', ['iam-core','iam-mfa','iam-protocol']],
+  ['Acesso/NAC', ['nac-core','nac-8021x','nac-dyn-vlan']],
+  ['Endpoint', ['edr-core','edr-isolation','edr-telemetry']],
+  ['SOC/Observabilidade', ['siem-soc','logs-to-siem','observability']],
+  ['Resposta', ['soar-soc','response']]
+ ];
+ const rows=domains.map(([name,ids])=>{
+  const pct=Math.round(ids.filter(check).length/ids.length*100);
+  return `<div style="margin:10px 0"><div class="score-grid"><b>${name}</b><span>${pct}%</span></div><div class="bar"><div class="fill" style="width:${pct}%"></div></div></div>`;
+ }).join('');
+ const adv=[];
+ if(!check('enforcement'))adv.push('O tráfego de usuários para internet ainda não tem enforcement convincente por NGFW com política e IPS.');
+ if(!check('logs-to-siem'))adv.push('O SIEM existe, mas ainda não recebe todas as fontes críticas. SIEM sem ingestão é dashboard decorativo.');
+ if(!check('nac-dyn-vlan'))adv.push('NAC sem VLAN dinâmica reduz controle de acesso e resposta a dispositivo suspeito.');
+ if(!check('response'))adv.push('Resposta ainda fraca: falta EDR com isolamento e/ou SOAR com playbook.');
+ showModal('Validação de arquitetura guiada',`${rows}<hr style="border-color:#233"><h3>O que melhorar</h3>${adv.length?adv.map(a=>`<div class="advice">${a}</div>`).join(''):'<div class="advice">Arquitetura bem encaminhada. Agora refine redundância, HA, regras e casos de falha.</div>'}`);
+}
+function showModal(t,b){$('#modalTitle').textContent=t;$('#modalBody').innerHTML=b;$('#modal').classList.add('show')}
+function closeModal(){$('#modal').classList.remove('show')}
+function openIntro(){showModal('Como funciona o laboratório',`<p>A tela começa limpa de propósito. <b>${studentName||'Pessoa participante'}</b> vai construir uma arquitetura de cibersegurança enterprise passo a passo.</p><p>Em cada etapa, só algumas tecnologias ficam liberadas. Isso ensina ordem, dependência e posicionamento correto.</p><p><b>Como usar:</b></p><p>1. Arraste os cards liberados para a zona correta.<br>2. Clique em <b>Modo Cabo</b> e conecte as bolinhas/portas dos equipamentos.<br>3. Ou selecione dois cards e clique em <b>Conectar selecionados</b>.<br>4. Clique no card para configurar vendor e recursos.<br>5. Use a aba CLI para comandos reais de referência.<br>6. Use o X vermelho para excluir cards da tela.<br>7. Valide a etapa antes de avançar.</p><p class="advice">Aqui o score não nasce de “tem caixinha?”. Ele nasce de arquitetura, configuração e integração.</p>`)}
+function resetLab(){
+ snapshot('limpeza da tela');
+ nodes={};links=[];selected=null;secondSelected=null;currentStep=0;
+ draw();renderStep();renderRight();
+ showUndo('Tela limpa.');
+ msg('Tela limpa. Agora o aluno aprende, em vez de fazer speedrun de caixinha.');
+}
+function msg(m){$('#stMsg').textContent=m}
+function update(){$('#stNodes').textContent='devices: '+Object.keys(nodes).length;$('#stLinks').textContent='links: '+links.length}
+canvas.addEventListener('click',()=>{selected=null;draw();renderRight()});
+init();
+</script>
+</body>
+</html>
